@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronomy: The Sun Mastery Quiz</title>
+    <style>
+        :root {
+            /* Theme: Solar Flare (Deep Space to Sunburst) */
+            --primary: #f39c12; /* Sun Yellow */
+            --dark-primary: #d35400; /* Flare Orange */
+            --accent: #e74c3c; /* Intense Red */
+            --bg-gradient-1: #1a0b00; /* Deep space dark red */
+            --bg-gradient-2: #4a1500; /* Outer corona brown/orange */
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --text-main: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --correct-bg: #d4edda;
+            --correct-text: #155724;
+            --wrong-bg: #f8d7da;
+            --wrong-text: #721c24;
+            --shadow: 0 10px 30px rgba(243, 156, 18, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 950px;
+            min-height: 650px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* HEADER */
+        header {
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--dark-primary);
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            background: rgba(211, 84, 0, 0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: none; /* Hidden on menu initially */
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--dark-primary);
+            font-size: 1.3rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--dark-primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .stats-badge {
+            background: linear-gradient(135deg, var(--primary), var(--dark-primary));
+            color: white;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+            display: none;
+        }
+
+        /* VIEWS */
+        .view {
+            flex: 1;
+            padding: 35px;
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.4s forwards;
+            overflow-y: auto;
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* MENU GRID */
+        .menu-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .menu-title {
+            margin-bottom: 12px;
+            font-size: 2.2rem;
+            color: var(--dark-primary);
+            font-weight: 800;
+        }
+
+        .menu-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 18px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(243, 156, 18, 0.2);
+            border-bottom-color: var(--accent);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--dark-primary);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* QUIZ UI */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #fdf2e9;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-box {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: var(--text-main);
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .option {
+            background: #fff;
+            border: 2px solid #fdf2e9;
+            padding: 18px 22px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: #fffaf0;
+            transform: translateX(4px);
+        }
+
+        .option.correct {
+            background: var(--correct-bg);
+            border-color: #28a745;
+            color: var(--correct-text);
+        }
+
+        .option.wrong {
+            background: var(--wrong-bg);
+            border-color: #dc3545;
+            color: var(--wrong-text);
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 65px;
+        }
+
+        .feedback {
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--dark-primary));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(211, 84, 0, 0.4);
+            transition: all 0.2s;
+            display: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(211, 84, 0, 0.6);
+        }
+
+        /* RESULTS UI */
+        .results-container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: #fff;
+            border: 8px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .score-val {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--dark-primary);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .home-btn {
+            display: inline-block;
+            background: var(--dark-primary);
+            color: white;
+            padding: 15px 45px;
+            border-radius: 50px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .home-btn:hover {
+            background: var(--bg-gradient-1);
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+            .question-box {
+                font-size: 1.2rem;
+            }
+            .option {
+                font-size: 1rem;
+                padding: 15px 20px;
+            }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-left">
+            <button id="nav-home-btn" class="nav-btn" onclick="goHome()" title="Back to Menu">⌂</button>
+            <h1>The Sun</h1>
+        </div>
+        <div id="live-score" class="stats-badge">Score: 0</div>
+    </header>
+
+    <!-- MENU VIEW -->
+    <div id="menu-view" class="view active">
+        <div class="menu-header">
+            <h2 class="menu-title">Solar Mastery Reviewer</h2>
+            <p class="menu-subtitle">Explore the Layers, Cycles, and Dynamics of our Star.</p>
+        </div>
+        <div class="grid" id="topic-grid">
+            <!-- Dynamically populated via JS -->
+        </div>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="quiz-view" class="view">
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="question-text" class="question-box">Loading...</div>
+        <div id="options-container" class="options-grid">
+            <!-- Dynamically populated via JS -->
+        </div>
+        <div class="footer">
+            <div id="feedback" class="feedback"></div>
+            <button id="next-btn" class="btn">Next Question ➜</button>
+        </div>
+    </div>
+
+    <!-- RESULTS VIEW -->
+    <div id="results-view" class="view">
+        <div class="results-container">
+            <h2 style="margin-bottom: 20px; font-size: 2.2rem; color: var(--dark-primary);">Review Complete!</h2>
+            <div class="score-circle">
+                <span id="final-score" class="score-val">0</span>
+                <span class="score-label">POINTS</span>
+            </div>
+            <p id="result-msg" style="margin-bottom: 30px; font-size: 1.2rem; color: var(--text-secondary);">Excellent Work!</p>
+            <button class="home-btn" onclick="goHome()">Return to Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- QUIZ DATA (All 100 Questions grouped into 8 parts) ---
+    const quizData = [
+        {
+            id: 'part1',
+            title: 'Part 1: Basic Properties & History',
+            desc: 'Classification, Luminosity, Solar Constant, and Ancient Context (Q1-10).',
+            questions: [
+                { q: "How is the Sun classified in the field of astronomy?", o: ["A massive, arching structure of ionized gas.", "A G-type main-sequence star composed primarily of hydrogen and helium.", "A temporary, dark, and relatively cooler patch.", "A transparent layer above the photosphere."], a: 1 },
+                { q: "In astrology, what is believed to influence a person's personality traits and life direction?", o: ["The solar constant.", "The differential rotation of the Sun.", "The Sun's position among the zodiac constellations at the time of birth.", "The 11-year sunspot cycle."], a: 2 },
+                { q: "What is the approximate total energy output, or luminosity, of the Sun?", o: ["1,400 watts per square meter.", "3.85 x 10^26 watts.", "126 watts per square foot.", "200 billion watts."], a: 1 },
+                { q: "What term describes the 1,400 watts per square meter of solar energy that reaches Earth's outer atmosphere each second?", o: ["Solar neutrino.", "Solar constant.", "Coronal mass ejection.", "Luminosity."], a: 1 },
+                { q: "How does the solar energy reaching Earth in just one week compare to fossil fuels?", o: ["It is less than the energy in Earth's coal reserves.", "It is comparable to the total heat and light generated from all known reserves of oil, coal, and natural gas combined.", "It is equal to 100,000 years of global human energy consumption.", "It is twice the amount of all natural gas reserves."], a: 1 },
+                { q: "In ancient times, what names did civilizations give to the Sun deity?", o: ["Aton, Apollo, Helios, and Sol.", "Galileo, SOHO, and GONG.", "Aurora, Corona, and Umbra.", "Skylab, Voyager, and Arase."], a: 0 },
+                { q: "Before modern science, how did coastal farming communities utilize careful observation of the Sun?", o: ["To track the speed of the solar wind.", "To measure geomagnetic storms.", "To decide when to plant and harvest crops, predict seasonal climate changes, and schedule festivals.", "To detect neutrino oscillations."], a: 2 },
+                { q: "Is the Sun's energy supply considered exhaustible on human timescales?", o: ["Yes, it will run out in a few centuries.", "No, it is essentially inexhaustible on human timescales.", "Yes, it fluctuates heavily depending on the sunspot cycle.", "It is completely unknown."], a: 1 },
+                { q: "Why do scientists carefully study the Sun today?", o: ["To harness its plasma directly for Earth's power grids.", "Because it plays a vital role in sustaining Earth and helps astronomers better understand other distant stars.", "To predict astrological zodiac signs.", "To block coronal mass ejections."], a: 1 },
+                { q: "What type of evidence is used to measure the Sun's temperature, size, mass, and distance in astronomy?", o: ["Astrological interpretations.", "Symbolic meanings.", "Telescopes, satellites, and spectroscopy.", "Visual estimations by ancient civilizations."], a: 2 }
+            ]
+        },
+        {
+            id: 'part2',
+            title: 'Part 2: The Sun\'s Atmosphere',
+            desc: 'Photosphere, Chromosphere, Corona, and Temperatures (Q11-27).',
+            questions: [
+                { q: "The Sun's three outermost layers together form what structure?", o: ["The interior.", "The atmosphere.", "The convection zone.", "The heliopause."], a: 1 },
+                { q: "What is the visible surface of the Sun called?", o: ["Corona.", "Chromosphere.", "Photosphere.", "Core."], a: 2 },
+                { q: "What is the English translation of 'photosphere'?", o: ["Crown.", "Color ball.", "Light ball.", "Little torches."], a: 2 },
+                { q: "What is the approximate thickness of the photosphere?", o: ["10,000 km.", "500 km.", "1,400,000 km.", "30,000 km."], a: 1 },
+                { q: "What is the rough temperature of the photosphere?", o: ["15,000 K.", "2 million K.", "4200 K.", "5800 K."], a: 3 },
+                { q: "What is the apparent edge of the Sun's disk called?", o: ["The umbra.", "The limb.", "The facula.", "The spicule."], a: 1 },
+                { q: "Why does the apparent edge of the Sun's disk appear darker than the center (limb darkening)?", o: ["It is covered in sunspots.", "Light coming from the edge originates from higher, cooler regions of the photosphere.", "The corona absorbs the light.", "Neutrinos block the photons."], a: 1 },
+                { q: "Which layer lies immediately above the photosphere?", o: ["Convection zone.", "Radiative zone.", "Chromosphere.", "Corona."], a: 2 },
+                { q: "What is the English translation of 'chromosphere'?", o: ["Crown.", "Light ball.", "Color ball.", "Fire ring."], a: 2 },
+                { q: "When is the chromosphere usually visible from Earth?", o: ["During sunspot maximum.", "Every 11 years.", "Only during a total solar eclipse, appearing as a reddish glow.", "During a geomagnetic storm."], a: 2 },
+                { q: "What surprising temperature behavior occurs in the chromosphere?", o: ["Temperatures drop to 4200 K.", "Temperatures remain a constant 5800 K.", "Temperatures increase with altitude, reaching average values of around 15,000 K.", "Temperatures exceed 15 million K."], a: 2 },
+                { q: "What is the outermost atmospheric layer of the Sun?", o: ["Core.", "Photosphere.", "Corona.", "Chromosphere."], a: 2 },
+                { q: "What is the English translation of 'corona'?", o: ["Crown.", "Light.", "Color.", "Halo."], a: 0 },
+                { q: "How hot can the outer regions of the corona get?", o: ["5800 K.", "15,000 K.", "Up to 2 million K.", "15 million K."], a: 2 },
+                { q: "Because of its extreme heat, in what wavelength does the corona emit strongly?", o: ["Infrared wavelengths.", "Radio wavelengths.", "X-ray wavelengths.", "Microwave wavelengths."], a: 2 },
+                { q: "How does the corona appear during a total solar eclipse?", o: ["As a reddish glow.", "As a dark, cool patch.", "As a bright, irregular white halo.", "It is completely invisible."], a: 2 },
+                { q: "What region separates the chromosphere from the corona in atmospheric models?", o: ["Radiative zone.", "Transition Region.", "Subsurface flow.", "Heliopause."], a: 1 }
+            ]
+        },
+        {
+            id: 'part3',
+            title: 'Part 3: The Sun\'s Interior',
+            desc: 'Core, Radiative Zone, Convection Zone, and Neutrinos (Q28-40).',
+            questions: [
+                { q: "Why must the Sun consist entirely of intensely hot gases rather than solids or liquids?", o: ["Because it is a young star.", "Because no known substance can remain solid or liquid under such extreme temperatures.", "Because of the continuous solar wind.", "Because it is composed only of helium."], a: 1 },
+                { q: "What is the temperature at the center of the Sun's core?", o: ["2 million K.", "15,000 K.", "About 15 million K.", "5800 K."], a: 2 },
+                { q: "What is the pressure inside the Sun's core?", o: ["100 times that of water.", "Equal to Earth's atmospheric pressure.", "Nearly 200 billion times Earth's atmospheric pressure.", "1,400 watts per square meter."], a: 2 },
+                { q: "What is the density of the Sun's core?", o: ["Lighter than air.", "The same as Earth's mantle.", "Exceeds 100 times that of water.", "Less dense than the corona."], a: 2 },
+                { q: "What specific process functions as the Sun's energy source in the core?", o: ["Nuclear fission of uranium.", "Nuclear fusion converting hydrogen into helium.", "Rising currents of hot gas.", "The splitting of spectral lines."], a: 1 },
+                { q: "What does the tremendous energy released during nuclear fusion counterbalance?", o: ["The solar wind.", "The differential rotation.", "The inward pull of gravity.", "The magnetic polarity reversal."], a: 2 },
+                { q: "Which interior layer lies immediately outside the core?", o: ["Convection zone.", "Photosphere.", "Radiative zone.", "Corona."], a: 2 },
+                { q: "How does energy move through the radiation zone?", o: ["Through massive plasma eruptions.", "Photons are continuously absorbed and re-emitted, gradually losing energy.", "Through horizontal gas movements.", "Through high-speed solar winds."], a: 1 },
+                { q: "Which interior layer lies just beneath the photosphere?", o: ["Radiative zone.", "Convection zone.", "Core.", "Chromosphere."], a: 1 },
+                { q: "How is energy transported in the convection zone?", o: ["By photons being absorbed and re-emitted.", "By nuclear fusion.", "By rising and sinking currents of hot gas.", "By coronal mass ejections."], a: 2 },
+                { q: "Approximately how long does it take for energy created in the core to reach the surface and emerge as sunlight?", o: ["8.3 minutes.", "11 years.", "25 days.", "Roughly 20 million years."], a: 3 },
+                { q: "Because scientists cannot look directly into the Sun's core, how do they test the theory of nuclear fusion?", o: ["By mapping supergranules.", "By detecting escaping neutrinos.", "By analyzing satellite drag.", "By recording radio waves."], a: 1 },
+                { q: "What are neutrinos?", o: ["Massive, arching structures of ionized gas.", "Cool, magnetic regions on the surface.", "Neutral, nearly massless particles produced as a by-product of nuclear fusion.", "Electrically charged particles in the solar wind."], a: 2 }
+            ]
+        },
+        {
+            id: 'part4',
+            title: 'Part 4: Rotation & Observation',
+            desc: 'Differential Rotation, Helioseismology, and Telescopes (Q41-52).',
+            questions: [
+                { q: "In what direction does the Sun rotate around its axis in space?", o: ["From east to west.", "From north to south.", "From west to east.", "It does not rotate."], a: 2 },
+                { q: "What is 'differential rotation' regarding the Sun?", o: ["The core spins in the opposite direction of the atmosphere.", "The Sun turns at different speeds, rotating faster at its equator than at its poles.", "The magnetic poles reverse every 11 years.", "Sunspots move from the poles to the equator."], a: 1 },
+                { q: "What is the approximate period of rotation at the Sun's equator?", o: ["8.3 minutes.", "About 25 days.", "About 35 days.", "4.8 years."], a: 1 },
+                { q: "What is the approximate period of rotation at the Sun's poles?", o: ["About 25 days.", "About 35 days.", "6.2 years.", "11 years."], a: 1 },
+                { q: "What tools do astronomers use to receive and record radio waves emitted by the Sun?", o: ["Coronagraphs.", "Infrared telescopes.", "Large arrays of radio telescopes.", "Spectroheliographs."], a: 2 },
+                { q: "Which tool is used to observe the solar limb and to map sunspots across the surface?", o: ["Infrared telescopes.", "Gamma-ray telescopes.", "GONG network.", "Neutrino detectors."], a: 0 },
+                { q: "What type of instrument photographs the Sun using light of a nearly single wavelength, like hydrogen?", o: ["Coronagraph.", "Radio telescope.", "Spectroheliograph.", "Magnetograph."], a: 2 },
+                { q: "What are the monochromatic images produced by a spectroheliograph called?", o: ["Magnetograms.", "Spectroheliograms.", "Seismograms.", "Holograms."], a: 1 },
+                { q: "What device creates an artificial eclipse to allow observation of the corona at any time?", o: ["Spectroheliograph.", "Coronagraph.", "Infrared telescope.", "Doppler shift array."], a: 1 },
+                { q: "What was the first mission designed to continuously monitor the Sun's atmosphere, launched in 1995?", o: ["Voyager 1.", "Skylab.", "SOHO (Solar and Heliospheric Observatory).", "GONG."], a: 2 },
+                { q: "What is helioseismology?", o: ["The measurement of solar wind speed.", "The study of the Sun's internal structure by observing oscillations ('sunquakes') on its surface.", "The detection of neutrinos deep underground.", "The artificial blocking of the photosphere."], a: 1 },
+                { q: "What worldwide network of six observing stations monitors the Sun's oscillations almost without interruption?", o: ["SOHO.", "Skylab.", "Voyager.", "GONG (Global Oscillation Network Group)."], a: 3 }
+            ]
+        },
+        {
+            id: 'part5',
+            title: 'Part 5: Dynamic Surface Features',
+            desc: 'Granules, Supergranules, Spicules, and Faculae (Q53-65).',
+            questions: [
+                { q: "The mottled or grainy texture of the photosphere is known as what?", o: ["Limb darkening.", "Granulation.", "Differential rotation.", "Zeeman effect."], a: 1 },
+                { q: "What are granules structurally?", o: ["Massive magnetic fields.", "The tops of rising currents of hot gases originating from the convection zone.", "Cool, dark spots lasting for months.", "Jets of fiery gas shooting into the corona."], a: 1 },
+                { q: "What is the maximum size an individual granule can reach?", o: ["1000 km across.", "10,000 km across.", "30,000 km across.", "1,400,000 km across."], a: 0 },
+                { q: "What is the average lifespan of a single granule?", o: ["8.3 minutes.", "About 5 minutes.", "Several hours.", "11 years."], a: 1 },
+                { q: "Why do the centers of granules appear brighter than their darker edges?", o: ["The centers emit X-rays.", "The bright centers are hot, rising gas, while the dark edges are cooler, sinking gas.", "The edges are blocked by sunspots.", "The centers are composed of pure helium."], a: 1 },
+                { q: "What are supergranules?", o: ["Narrow jets of gas.", "The darkest region of a sunspot.", "Larger organized flow patterns on the Sun's disk measuring up to 30,000 km across.", "Explosive bursts of radiation."], a: 2 },
+                { q: "How long do supergranules typically persist?", o: ["About 5 minutes.", "Several hours.", "A few months.", "22 years."], a: 1 },
+                { q: "What are narrow, fiery jets of gas that extend upward around the boundaries of supergranules?", o: ["Granules.", "Faculae.", "Spicules.", "Sunspots."], a: 2 },
+                { q: "How high can spicules rise into the chromosphere?", o: ["500 km.", "1000 km.", "10,000 km.", "30,000 km."], a: 2 },
+                { q: "What is the typical lifespan of a spicule?", o: ["Less than 1 minute.", "Between 5 and 15 minutes.", "Several hours.", "4.8 years."], a: 1 },
+                { q: "What are bright, white patches that often appear near the Sun's limb?", o: ["Umbras.", "Prominences.", "Faculae.", "Coronal holes."], a: 2 },
+                { q: "What does the Latin word for faculae mean?", o: ["Color ball.", "Crown.", "Little torches.", "Light bringer."], a: 2 },
+                { q: "What does the presence of faculae typically indicate?", o: ["A decrease in solar wind.", "Areas of increased solar activity.", "An impending solar minimum.", "A localized cooling of the core."], a: 1 }
+            ]
+        },
+        {
+            id: 'part6',
+            title: 'Part 6: Sunspots & Magnetism',
+            desc: 'Umbra, Penumbra, Galileo, and Zeeman Effect (Q66-78).',
+            questions: [
+                { q: "What are sunspots?", o: ["Extremely hot, bright patches in the corona.", "Temporary, dark, and relatively cooler patches on the photosphere.", "Areas where nuclear fusion occurs on the surface.", "Jets of plasma."], a: 1 },
+                { q: "How long can individual sunspots last?", o: ["Exactly 11 years.", "5 to 15 minutes.", "From just a few hours to several months.", "About 20 million years."], a: 2 },
+                { q: "Why do sunspots appear dark to observers?", o: ["They emit absolutely no light.", "They are covered in solid material.", "They are incredibly bright, but only seem dim because they are contrasted against the much hotter surrounding photosphere.", "They absorb light from the corona."], a: 2 },
+                { q: "What is the central, darkest region of a sunspot called?", o: ["Penumbra.", "Facula.", "Umbra.", "Granule."], a: 2 },
+                { q: "What is the temperature of the umbra?", o: ["5800 K.", "Approximately 4200 K.", "15,000 K.", "15 million K."], a: 1 },
+                { q: "What is the lighter gray outer region of a large sunspot called?", o: ["Penumbra.", "Umbra.", "Chromosphere.", "Spicule."], a: 0 },
+                { q: "What is the size of a typical sunspot?", o: ["The size of a football field.", "About 1000 km across.", "About twice the size of Earth.", "The size of the Moon."], a: 2 },
+                { q: "In what year did Galileo report the first telescopic observations of sunspots?", o: ["800 B.C.", "1610.", "1995.", "2008."], a: 1 },
+                { q: "What did Galileo correctly conclude from observing the movement of sunspots?", o: ["The Sun's energy comes from fusion.", "The apparent movement is caused by the Sun's rotation.", "Sunspots cause the solar wind.", "The magnetic poles reverse every 11 years."], a: 1 },
+                { q: "Sunspots behave like enormous magnets. How strong are their magnetic fields compared to Earth's?", o: ["About half as strong.", "Equal to Earth's field.", "Thousands of times more powerful than Earth's magnetic field.", "Sunspots do not have magnetic fields."], a: 2 },
+                { q: "What phenomenon allows astronomers to study these strong magnetic fields by observing how spectral lines divide?", o: ["Doppler shift.", "Neutrino oscillation.", "Zeeman spectral line-splitting.", "Limb darkening."], a: 2 },
+                { q: "What is the visual representation of the Sun's magnetic field strength called?", o: ["Spectroheliogram.", "Magnetograph.", "Coronagraph.", "Hologram."], a: 1 },
+                { q: "How far does the Sun's global magnetic field likely stretch?", o: ["Only to the edge of the corona.", "Just past Earth.", "Outward through the solar system to beyond Pluto, roughly 6 billion km away.", "Into the next galaxy."], a: 2 }
+            ]
+        },
+        {
+            id: 'part7',
+            title: 'Part 7: Solar Activity Cycle',
+            desc: 'Sunspot Cycles, Maxima, Minima, and Magnetic Reversals (Q79-86).',
+            questions: [
+                { q: "The number of sunspots increases and decreases in a regular pattern. What is this pattern known as?", o: ["The solar constant.", "The sunspot cycle.", "The differential rotation.", "The Carrington Event."], a: 1 },
+                { q: "Approximately how long does the sunspot cycle last?", o: ["4.8 years.", "6.2 years.", "11 years.", "22 years."], a: 2 },
+                { q: "During the activity cycle, what is the specific period called when sunspots become more frequent and energetic events occur more often?", o: ["Sunspot minimum.", "Sunspot maximum.", "Granulation phase.", "Magnetic reversal."], a: 1 },
+                { q: "The Sun reaches its highest level of activity (sunspot maximum) during a period of about how long?", o: ["4.8 years.", "6.2 years.", "11 years.", "22 years."], a: 0 },
+                { q: "Following this peak, what is the period called when the number of sunspots declines and solar activity becomes less intense?", o: ["Sunspot maximum.", "Sunspot minimum.", "The heliopause.", "Limb darkening."], a: 1 },
+                { q: "The number of sunspots gradually declines leading to a sunspot minimum over roughly what period of time?", o: ["4.8 years.", "6.2 years.", "11 years.", "22 years."], a: 1 },
+                { q: "According to the document, in what specific year did one such sunspot cycle begin?", o: ["1610.", "1989.", "1995.", "2008."], a: 3 },
+                { q: "While the sunspot cycle is roughly 11 years, how long does the full solar magnetic activity cycle take for the poles to reverse and return to their original configuration?", o: ["4.8 years.", "11 years.", "22 years.", "20 million years."], a: 2 }
+            ]
+        },
+        {
+            id: 'part8',
+            title: 'Part 8: Eruptions, Solar Wind, & Earth Impacts',
+            desc: 'CMEs, Flares, Auroras, Geomagnetic Storms, and Neutrinos (Q87-100).',
+            questions: [
+                { q: "What is a sudden, intense, and explosive release of light, invisible radiation, and solar material?", o: ["A coronal mass ejection.", "A solar flare.", "A prominence.", "A spicule."], a: 1 },
+                { q: "How does the energy from a single powerful solar flare compare to Earth's energy use?", o: ["It equals 1 year of human energy consumption.", "It equals the energy of the total known fossil fuel reserves.", "It is comparable to what the entire world consumes over 100,000 years.", "It is weaker than the energy in a hurricane."], a: 2 },
+                { q: "What is a CME?", o: ["Coronal Mass Ejection: a massive eruption of plasma propelled outward from the corona into space.", "Chromospheric Magnetic Event: the reversal of poles.", "Core Mass Energy: fusion process.", "Coronal Magnetic Eclipse: blocked photosphere light."], a: 0 },
+                { q: "What are massive, arching structures of ionized gas extending tens of thousands of kilometers above the Sun's limb?", o: ["Spicules.", "Granules.", "Prominences.", "Faculae."], a: 2 },
+                { q: "How long does it take high-energy radiation (gamma rays, X-rays, UV) from a flare to reach Earth?", o: ["8.3 minutes.", "A few hours.", "25 days.", "4.8 years."], a: 0 },
+                { q: "What is produced when electrically charged solar particles collide with Earth's atmosphere, exciting atoms to emit light?", o: ["Geomagnetic storms.", "Aurora borealis and aurora australis.", "Solar flares.", "Satellite drag."], a: 1 },
+                { q: "What occurs when powerful bursts of charged particles interact with and disrupt Earth's magnetic field?", o: ["Neutrino oscillations.", "Limb darkening.", "Geomagnetic storms.", "Sunquakes."], a: 2 },
+                { q: "What are potential consequences of a geomagnetic storm on Earth?", o: ["Increased speed of Earth's rotation.", "The creation of new fossil fuels.", "Unreliable compass readings, damaged satellites, and power blackouts.", "Lowering of upper atmosphere temperatures."], a: 2 },
+                { q: "How does solar activity cause satellite drag?", o: ["Magnetic fields directly pull the satellites down.", "High-energy radiation heats and expands the upper atmosphere, increasing friction on low-orbit satellites.", "Charged particles short-circuit the thrusters.", "Solar wind blows the satellites off course."], a: 1 },
+                { q: "Which early U.S. space station was lost due to satellite drag during a solar maximum?", o: ["SOHO.", "Voyager 1.", "Skylab.", "Mir."], a: 2 },
+                { q: "What is the solar wind?", o: ["A temporary breeze in the convection zone.", "A continuous stream of energetic, electrically charged particles flowing outward from the Sun.", "The horizontal flow of gas in supergranules.", "Rising currents of hot gas."], a: 1 },
+                { q: "What is the average speed of the solar wind near Earth?", o: ["50 km per second.", "450 km per second.", "10,000 km per second.", "The speed of light."], a: 1 },
+                { q: "From what specific feature in the corona does the solar wind mainly originate?", o: ["Prominences.", "Coronal holes (regions of cooler, less dense gas and weaker magnetic fields).", "The umbra of sunspots.", "Granules."], a: 1 },
+                { q: "What concept solved the 'solar neutrino problem' where early detectors found fewer neutrinos than expected?", o: ["The discovery that nuclear fusion had slowed down.", "Neutrino oscillations (neutrinos change from one type to another during their journey).", "The realization that Earth's magnetic field repels them.", "Helioseismology errors."], a: 1 }
+            ]
+        },
+        {
+            id: 'full',
+            title: 'Full Sun Exam',
+            desc: 'Challenge yourself with all 100 questions randomized.',
+            questions: [] // Populated dynamically
+        }
+    ];
+
+    // Combine all questions for the Full Exam
+    for(let i=0; i<8; i++) {
+        quizData[8].questions = quizData[8].questions.concat(quizData[i].questions);
+    }
+
+    // --- STATE VARIABLES ---
+    let currentTopicIndex = 0;
+    let questionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+    let currentQuestions = []; // To hold optionally randomized questions for the full exam
+
+    // --- DOM ELEMENTS ---
+    const menuView = document.getElementById('menu-view');
+    const quizView = document.getElementById('quiz-view');
+    const resultsView = document.getElementById('results-view');
+    const topicGrid = document.getElementById('topic-grid');
+    const liveScoreBadge = document.getElementById('live-score');
+    const navHomeBtn = document.getElementById('nav-home-btn');
+
+    // --- INITIALIZATION ---
+    quizData.forEach((topic, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${topic.title}</h3><p>${topic.desc}</p>`;
+        card.onclick = () => startQuiz(idx);
+        topicGrid.appendChild(card);
+    });
+
+    // --- NAVIGATION FUNCTIONS ---
+    function showView(view) {
+        [menuView, quizView, resultsView].forEach(v => v.classList.remove('active'));
+        view.classList.add('active');
+    }
+
+    // Array Shuffle Function
+    function shuffleArray(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex != 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function startQuiz(index) {
+        currentTopicIndex = index;
+        questionIndex = 0;
+        score = 0;
+        hasAnswered = false;
+        
+        // Clone questions so we don't modify the original array
+        currentQuestions = [...quizData[currentTopicIndex].questions];
+
+        // If it's the full exam, shuffle the questions
+        if(index === 8) {
+            shuffleArray(currentQuestions);
+        }
+        
+        liveScoreBadge.style.display = 'block';
+        updateStats();
+        navHomeBtn.style.display = 'flex'; 
+        
+        showView(quizView);
+        loadQuestion();
+    }
+
+    function updateStats() {
+        liveScoreBadge.innerText = `Score: ${score} / ${currentQuestions.length}`;
+    }
+
+    function loadQuestion() {
+        const qData = currentQuestions[questionIndex];
+        hasAnswered = false;
+
+        document.getElementById('question-text').innerHTML = `${questionIndex + 1}. ${qData.q.replace(/\^(\d+)/g, '<sup>$1</sup>')}`;
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('feedback').innerText = '';
+        
+        // Progress Bar
+        const percent = (questionIndex / currentQuestions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${percent}%`;
+
+        // Options
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        qData.o.forEach((txt, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            // Simple parsing to render things like 10^26 nicely in options
+            btn.innerHTML = txt.replace(/\^(\d+)/g, '<sup>$1</sup>'); 
+            btn.onclick = () => checkAnswer(i, btn, qData.a);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btn, correctIndex) {
+        if(hasAnswered) return;
+        hasAnswered = true;
+
+        const options = document.querySelectorAll('.option');
+        options.forEach(o => o.classList.add('disabled'));
+
+        if(selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            document.getElementById('feedback').innerHTML = '<span style="color:var(--correct-text)">Correct!</span>';
+            score++;
+            updateStats();
+        } else {
+            btn.classList.add('wrong');
+            options[correctIndex].classList.add('correct');
+            document.getElementById('feedback').innerHTML = '<span style="color:var(--wrong-text)">Incorrect</span>';
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    document.getElementById('next-btn').onclick = () => {
+        if(questionIndex < currentQuestions.length - 1) {
+            questionIndex++;
+            loadQuestion();
+        } else {
+            finishQuiz();
+        }
+    };
+
+    function finishQuiz() {
+        showView(resultsView);
+        navHomeBtn.style.display = 'flex'; 
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('progress-bar').style.width = '100%';
+        
+        const total = currentQuestions.length;
+        const percent = (score / total) * 100;
+        
+        let msg = "Keep studying our star!";
+        if(percent >= 90) msg = "Solar Flare Level Mastery!";
+        else if(percent >= 75) msg = "Great understanding of the Sun!";
+        else if(percent >= 50) msg = "Good effort!";
+        
+        document.getElementById('result-msg').innerText = `${msg} (${score}/${total})`;
+    }
+
+    function goHome() {
+        liveScoreBadge.style.display = 'none';
+        navHomeBtn.style.display = 'none'; 
+        showView(menuView);
+    }
+
+    // Keyboard support for Laptop/PC Users
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' && quizView.classList.contains('active')) {
+            const nextBtn = document.getElementById('next-btn');
+            if(nextBtn.style.display !== 'none') nextBtn.click();
+        }
+    });
+
+</script>
+
+</body>
+</html>
